@@ -256,7 +256,10 @@
 
         nav .nav-logo {
             height: 32px;
-            margin-right: -10px; /* pull links slightly closer */
+            margin-right: -10px;
+            /* Force transparency on non-transparent RGB images */
+            filter: invert(1);
+            mix-blend-mode: screen;
         }
 
         nav a.nav-link {
@@ -376,7 +379,6 @@
             display: flex;
             gap: 20px;
             align-items: center;
-            opacity: 0; /* Animated in JS */
             z-index: 10;
             position: relative;
         }
@@ -763,7 +765,7 @@
     <!-- Preloader -->
     <div class="preloader" id="preloader">
         <div class="preloader-branding">
-            <img src="transparentlogo.png" alt="Logo" class="preloader-img" id="preloaderLogo">
+            <img src="transparentlogo.png" alt="Logo" class="preloader-img" id="preloaderLogo" style="mix-blend-mode: screen; filter: invert(1);">
             <span class="preloader-text">Neumeric</span>
         </div>
         <div class="preloader-bar-track">
