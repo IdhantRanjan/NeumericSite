@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neumeric | Neural Frontiers</title>
+    <meta name="description"
+        content="Neumeric builds ultra-low-power neuromorphic interfaces to compute and write the bioelectric code at the edge.">
+
+    <!-- GSAP & Plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <!-- Lenis for Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #000000;
+            --charcoal: #0A0A0A;
+            --text: #EAEAEA;
+            --text-dark: #111111;
+            --text-muted: #888888;
+            --accent: #FFFFFF;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            cursor: none;
+        }
+
+        /* ===== CUSTOM CURSOR ===== */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            transition: width 0.3s var(--ease), height 0.3s var(--ease), border-color 0.3s, background 0.3s;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+
+        .cursor.hovering {
+            width: 50px;
+            height: 50px;
+            border-color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10002;
+            transform: translate(-50%, -50%);
+        }
+
+        /* ===== PRELOADER ===== */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #040404;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .preloader-branding {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+        }
+
+        .preloader-img {
+            height: 40px;
+            width: auto;
+            filter: invert(1);
+        }
+
+        .preloader-text {
+            font-family: 'Instrument Serif', serif;
+            font-size: 3rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .preloader-bar-track {
+            width: 250px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .preloader-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        .preloader-percent {
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: 'Inter', sans-serif;
+            opacity: 0;
+            margin-top: 5px;
+        }
+
+        /* ===== ETHEREAL SHADOW BACKGROUND (FROM EXACT SPEC) ===== */
+        #ethereal-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            overflow: hidden;
+            background-color: transparent;
+            pointer-events: none;
+        }
+
+        .ethereal-filter-wrapper {
+            position: absolute;
+            inset: -100px;
+            filter: url(#ethereal-smoke) blur(4px);
+        }
+
+        .ethereal-mask-layer {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(128, 128, 128, 1);
+            -webkit-mask-image: url('https://framerusercontent.com/images/ceBGguIpUU8luwByxuQz79t7To.png');
+            mask-image: url('https://framerusercontent.com/images/ceBGguIpUU8luwByxuQz79t7To.png');
+            -webkit-mask-size: cover;
+            mask-size: cover;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ethereal-noise-layer {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://framerusercontent.com/images/g0QcWrxr87K0ufOxIUFBakwYA8.png');
+            background-size: 240px;
+            background-repeat: repeat;
+            opacity: 0.5;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ===== TEXTURE LAYERS ===== */
+        .noise {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            animation: noiseShift 0.5s steps(3) infinite;
+        }
+
+        @keyframes noiseShift {
+            0% { transform: translate(0, 0); }
+            33% { transform: translate(-10px, -10px); }
+            66% { transform: translate(5px, 5px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.7) 100%);
+        }
+
+        /* ===== NAVIGATION (Clean, Centered, No Button) ===== */
+        nav {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 35px;
+            padding: 12px 30px 12px 24px;
+            border-radius: 100px;
+            background: rgba(20, 20, 20, 0.4);
+            backdrop-filter: blur(20px) saturate(1.2);
+            -webkit-backdrop-filter: blur(20px) saturate(1.2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        nav:hover {
+            background: rgba(20, 20, 20, 0.6);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        nav .nav-logo {
+            height: 32px;
+            margin-right: -10px; /* pull links slightly closer */
+        }
+
+        nav a.nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            transition: color 0.4s var(--ease);
+            position: relative;
+            padding: 4px 0;
+            font-weight: 500;
+        }
+
+        nav a.nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: #fff;
+            transition: width 0.4s var(--ease);
+        }
+
+        nav a.nav-link:hover { color: #fff; }
+        nav a.nav-link:hover::after { width: 100%; }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 35%;
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3.5rem, 9vw, 8rem);
+            font-weight: 400;
+            line-height: 0.92;
+            max-width: 1100px;
+            letter-spacing: -0.03em;
+            padding: 0 20px;
+            text-align: center;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.5); /* extra pop against visible bg */
+        }
+
+        .hero h1 i {
+            font-style: italic;
+        }
+
+        .hero p {
+            margin-top: 32px;
+            font-size: 18px;
+            color: rgba(255,255,255,0.85);
+            max-width: 580px;
+            line-height: 1.6;
+            font-weight: 300;
+            letter-spacing: 0.01em;
+            text-align: center;
+        }
+
+        .hero-tag {
+            margin-top: 50px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #aaaaaa;
+            text-align: center;
+        }
+
+        .hero-tag .dot {
+            width: 6px;
+            height: 6px;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        /* ===== HERO BUTTONS ===== */
+        .hero-buttons {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            opacity: 0; /* Animated in JS */
+            z-index: 10;
+            position: relative;
+        }
+
+        .btn-glass {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #fff;
+            
+            /* High visibility standard glassmorphism */
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px) saturate(1.2);
+            -webkit-backdrop-filter: blur(25px) saturate(1.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s, background 0.4s;
+        }
+
+        .btn-glass:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .btn-glass svg {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-glass:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* ===== SCROLL INDICATOR ===== */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 2;
+        }
+
+        .scroll-indicator span {
+            font-size: 10px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollPulse {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            50.01% { transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        /* ===== MARQUEE / TICKER ===== */
+        .marquee-section {
+            padding: 80px 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            overflow: hidden;
+            position: relative;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 80px;
+            white-space: nowrap;
+            will-change: transform;
+        }
+
+        .marquee-item {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            gap: 80px;
+            flex-shrink: 0;
+        }
+
+        .marquee-item .sep {
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ===== MISSION / ETHOS ===== */
+        .mission-section {
+            padding: 200px 5%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .mission-content {
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .mission-content .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #888;
+            margin-bottom: 40px;
+            display: block;
+        }
+
+        .mission-content h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .mission-content h2 i { font-style: italic; }
+
+        .mission-content p {
+            margin-top: 40px;
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* ===== THE WEDGE (FIXED LIGHTER GLASS CARDS) ===== */
+        .wedge {
+            position: relative;
+            background: transparent;
+            padding: 100px 5% 200px;
+        }
+
+        .sticky-wrapper {
+            min-height: 250vh;
+        }
+
+        .glass-card {
+            position: sticky;
+            top: 20vh;
+            border-radius: 32px;
+            max-width: 880px;
+            margin: 0 auto;
+            margin-bottom: 30vh;
+            padding: 70px 80px;
+            font-weight: 400;
+            
+            /* Lighter, Clean Glassmorphism instead of Liquid Glass */
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(25px) saturate(1.2);
+            -webkit-backdrop-filter: blur(25px) saturate(1.2);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.4s var(--ease), border-color 0.4s, background 0.4s;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+
+        .glass-card .card-number {
+            position: absolute;
+            top: 40px;
+            right: 50px;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            color: rgba(255,255,255,0.4);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .glass-card .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #999;
+            margin-bottom: 28px;
+            display: block;
+        }
+
+        .glass-card h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 400;
+            margin-bottom: 24px;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+
+        .glass-card h2 i { font-style: italic; }
+
+        .glass-card p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* ===== METRICS SECTION ===== */
+        .metrics-section {
+            padding: 150px 5%;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .metrics-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .metric-cell {
+            padding: 60px 40px;
+            border-radius: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            transition: transform 0.4s, background 0.4s;
+        }
+
+        .metric-cell:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .metric-value {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #999;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 100px 5%;
+            position: relative;
+        }
+
+        footer .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #888;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        footer h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3rem, 7vw, 6rem);
+            font-weight: 400;
+            margin-bottom: 50px;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+        
+        footer h2 i {
+            font-style: italic;
+        }
+
+        .footer-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Standard buttons for footer instead of broken liquid glass */
+        .btn-pill {
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: #fff;
+            color: #000;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-pill:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+        }
+
+        .btn-pill.outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-pill.outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: none;
+        }
+
+        .footer-bottom {
+            position: absolute;
+            bottom: 40px;
+            left: 5%;
+            right: 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #666;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- ===== ETHEREAL SHADOW BACKGROUND (EXACT SPEC DOM) ===== -->
+    <div id="ethereal-bg">
+        <div class="ethereal-filter-wrapper">
+            <svg style="position: absolute; width: 0; height: 0;">
+                <defs>
+                    <filter id="ethereal-smoke">
+                        <!-- Scale=100 -> baseFreq mapped: 0.0005, 0.002 -->
+                        <feTurbulence result="undulation" numOctaves="2" baseFrequency="0.0005,0.002" seed="0" type="turbulence" />
+                        <feColorMatrix id="ethHue" in="undulation" type="hueRotate" values="180" />
+                        <feColorMatrix in="dist" result="circulation" type="matrix" values="4 0 0 0 1  4 0 0 0 1  4 0 0 0 1  1 0 0 0 0" />
+                        <feDisplacementMap in="SourceGraphic" in2="circulation" scale="100" result="dist" />
+                        <feDisplacementMap in="dist" in2="undulation" scale="100" result="output" />
+                    </filter>
+                </defs>
+            </svg>
+            <div class="ethereal-mask-layer"></div>
+        </div>
+        <div class="ethereal-noise-layer"></div>
+    </div>
+
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-branding">
+            <img src="transparentlogo.png" alt="Logo" class="preloader-img" id="preloaderLogo">
+            <span class="preloader-text">Neumeric</span>
+        </div>
+        <div class="preloader-bar-track">
+            <div class="preloader-bar" id="preloaderBar"></div>
+        </div>
+        <div class="preloader-percent" id="preloaderPercent">0%</div>
+    </div>
+
+    <!-- Texture Layers -->
+    <div class="noise"></div>
+    <div class="vignette"></div>
+
+    <!-- Navigation (Centered, Smaller, No Button) -->
+    <nav id="mainNav">
+        <img src="transparentlogo.png" alt="Neumeric" class="nav-logo">
+        <a href="#mission" class="nav-link">Philosophy</a>
+        <a href="#technology" class="nav-link">Technology</a>
+        <a href="#research" class="nav-link">Research</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main data-scroll-container>
+        <!-- Hero -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <h1 id="heroTitle">Translating the <i>language</i> <br>of living systems.</h1>
+                
+                <p id="heroSubtitle">Neumeric builds ultra-low-power neuromorphic interfaces to compute and write the bioelectric code at the edge.</p>
+                <div class="hero-tag" id="heroTag">
+                    <span>Neuromorphic Computing</span>
+                    <div class="dot"></div>
+                    <span>Bioelectric Interfaces</span>
+                </div>
+                <div class="hero-buttons" id="heroButtons">
+                    <a href="https://github.com/IdhantRanjan/NeumericSite/blob/main/investor_memo.md" target="_blank" class="btn-glass">
+                        Investor Memo
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                    </a>
+                    <a href="https://github.com/IdhantRanjan/NeumericSite/blob/main/preprint.md" target="_blank" class="btn-glass">
+                        Pre-Print
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="scroll-indicator" id="scrollIndicator">
+                <span>Scroll</span>
+                <div class="scroll-line"></div>
+            </div>
+        </section>
+
+        <!-- Marquee Ticker -->
+        <section class="marquee-section">
+            <div class="marquee-track" id="marqueeTrack">
+                <div class="marquee-item">Neuromorphic Computing <span class="sep"></span></div>
+                <div class="marquee-item">Spiking Neural Networks <span class="sep"></span></div>
+                <div class="marquee-item">Bioelectric Modulation <span class="sep"></span></div>
+                <div class="marquee-item">Quantum-Magnetic Sensing <span class="sep"></span></div>
+                <div class="marquee-item">Organoid Wetware <span class="sep"></span></div>
+                <div class="marquee-item">Edge Intelligence <span class="sep"></span></div>
+                <!-- Duplicated for seamless loop -->
+                <div class="marquee-item">Neuromorphic Computing <span class="sep"></span></div>
+                <div class="marquee-item">Spiking Neural Networks <span class="sep"></span></div>
+                <div class="marquee-item">Bioelectric Modulation <span class="sep"></span></div>
+                <div class="marquee-item">Quantum-Magnetic Sensing <span class="sep"></span></div>
+                <div class="marquee-item">Organoid Wetware <span class="sep"></span></div>
+                <div class="marquee-item">Edge Intelligence <span class="sep"></span></div>
+            </div>
+        </section>
+
+        <!-- Mission -->
+        <section class="mission-section" id="mission">
+            <div class="mission-content">
+                <span class="label">// Our Ethos</span>
+                <h2 class="reveal">We believe <i>biology</i> is the ultimate computer — and we're building the
+                    <i>interface.</i></h2>
+                <p class="reveal">Every living cell runs on bioelectric signals. Neumeric decodes this ancient operating
+                    system and builds silicon-biological bridges that compute at the speed of thought, at the power budget
+                    of a whisper.</p>
+            </div>
+        </section>
+
+        <!-- Technology Cards (Restored Lighter Glassmorphism) -->
+        <div class="wedge" id="technology">
+            <div class="sticky-wrapper">
+                
+                <div class="glass-card reveal">
+                    <span class="card-number">01</span>
+                    <span class="label">// Core Architecture</span>
+                    <h2>Compute at the <i>biological</i> edge.</h2>
+                    <p>Integrating Spiking Neural Networks (SNNs) directly into living tissue. Sub-50mW power budgets for
+                        continuous, closed-loop bioelectric modulation.</p>
+                </div>
+
+                <div class="glass-card reveal">
+                    <span class="card-number">02</span>
+                    <span class="label">// Vision</span>
+                    <h2>Beyond the <i>silicon</i> bottleneck.</h2>
+                    <p>From non-invasive quantum-magnetic sensing to organoid wetware orchestration. We are building the
+                        substrate for the next century of compute.</p>
+                </div>
+
+                <div class="glass-card reveal">
+                    <span class="card-number">03</span>
+                    <span class="label">// Scale</span>
+                    <h2>A network <i>without</i> boundaries.</h2>
+                    <p>Designed for infinitely scalable swarm intelligence. Each neuromorphic node connects seamlessly, forming
+                        a collective biological computation grid spanning the physical environment.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Metrics -->
+        <section class="metrics-section" id="research">
+            <div class="metrics-grid">
+                <div class="metric-cell reveal">
+                    <div class="metric-value" data-count="47">0</div>
+                    <div class="metric-label">Research Papers</div>
+                </div>
+                <div class="metric-cell reveal">
+                    <div class="metric-value">&lt;50mW</div>
+                    <div class="metric-label">Power Budget</div>
+                </div>
+                <div class="metric-cell reveal">
+                    <div class="metric-value" data-count="12">0</div>
+                    <div class="metric-label">Patent Families</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer CTA -->
+        <footer id="contact">
+            <span class="label reveal">// What's next</span>
+            <h2 class="reveal">Join the <i>frontier.</i></h2>
+            <div class="footer-buttons reveal">
+                <a href="#" class="btn-pill outline">View Research</a>
+                <a href="#" class="btn-pill">Partner with Neumeric</a>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 Neumeric Technologies</span>
+                <span>
+                    <a href="#" style="color: inherit; text-decoration: none;">Privacy</a> &nbsp;&middot;&nbsp;
+                    <a href="#" style="color: inherit; text-decoration: none;">Careers</a>
+                </span>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // ============================================================
+        //  SMOOTH SCROLLING (Lenis)
+        // ============================================================
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // ============================================================
+        //  ETHEREAL SHADOW ANIMATION (EXACT REACT LOGIC)
+        // ============================================================
+        (function() {
+            const hueEl = document.getElementById('ethHue');
+            // From React component: speed 90 -> animationDuration 146.
+            // duration: 146 / 25 = 5.84s to complete 360 degrees.
+            // 360 / 5.84 = 61.64 degrees per second.
+            const degreesPerSec = 61.64; 
+            let hue = 180;
+            let lastTime = 0;
+
+            function animateEthereal(timestamp) {
+                if (!lastTime) lastTime = timestamp;
+                const deltaMs = timestamp - lastTime;
+                lastTime = timestamp;
+
+                hue = (hue + (deltaMs / 1000) * degreesPerSec) % 360;
+                if (hueEl) hueEl.setAttribute('values', String(hue));
+
+                requestAnimationFrame(animateEthereal);
+            }
+            requestAnimationFrame(animateEthereal);
+        })();
+
+        // ============================================================
+        //  PRELOADER
+        // ============================================================
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+        const preloaderTl = gsap.timeline();
+        const percentProxy = { val: 0 };
+        const percentEl = document.getElementById('preloaderPercent');
+        const barEl = document.getElementById('preloaderBar');
+
+        preloaderTl
+            .to('.preloader-branding', {
+                opacity: 1,
+                duration: 1,
+                ease: 'power2.out'
+            })
+            .to('.preloader-percent', {
+                opacity: 1,
+                duration: 0.5,
+                ease: 'power2.out'
+            }, '-=0.5')
+            .to(percentProxy, {
+                val: 100,
+                duration: 2.2,
+                ease: 'power3.inOut',
+                onUpdate: function() {
+                    percentEl.textContent = Math.round(percentProxy.val) + '%';
+                    barEl.style.width = percentProxy.val + '%';
+                }
+            }, '-=0.2')
+            .to('.preloader', {
+                yPercent: -100,
+                duration: 1.2,
+                ease: 'expo.inOut',
+                delay: 0.3,
+                onComplete: () => {
+                    document.getElementById('preloader').style.display = 'none';
+                    heroEntrance();
+                }
+            });
+
+        // ============================================================
+        //  HERO ENTRANCE
+        // ============================================================
+        function heroEntrance() {
+            const tl = gsap.timeline();
+            tl.from('#mainNav', {
+                y: -40,
+                opacity: 0,
+                duration: 1.2,
+                ease: 'expo.out'
+            })
+            .from('#heroTitle', {
+                y: 100,
+                opacity: 0,
+                duration: 1.6,
+                ease: 'expo.out'
+            }, '-=0.8')
+            .from('#heroSubtitle', {
+                y: 40,
+                opacity: 0,
+                duration: 1.4,
+                ease: 'expo.out'
+            }, '-=1.2')
+            .from('#heroTag', {
+                y: 20,
+                opacity: 0,
+                duration: 1,
+                ease: 'expo.out'
+            }, '-=1.0')
+            .from('#heroButtons', {
+                y: 20,
+                opacity: 0,
+                duration: 1,
+                ease: 'expo.out'
+            }, '-=0.8')
+            .from('#scrollIndicator', {
+                opacity: 0,
+                duration: 1,
+                ease: 'power2.out'
+            }, '-=0.8');
+        }
+
+        // ============================================================
+        //  SCROLL ANIMATIONS
+        // ============================================================
+        gsap.to('.hero-content', {
+            y: -100,
+            opacity: 0,
+            scrollTrigger: {
+                trigger: '.hero',
+                start: '30% top',
+                end: '80% top',
+                scrub: 1
+            }
+        });
+
+        gsap.to('#marqueeTrack', {
+            xPercent: -50,
+            ease: 'none',
+            duration: 30,
+            repeat: -1
+        });
+
+        gsap.utils.toArray('.reveal').forEach((elem) => {
+            gsap.from(elem, {
+                y: 60,
+                opacity: 0,
+                duration: 1.5,
+                ease: 'expo.out',
+                scrollTrigger: {
+                    trigger: elem,
+                    start: 'top 90%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        });
+
+        // Counter integration
+        document.querySelectorAll('[data-count]').forEach(el => {
+            const target = parseInt(el.dataset.count);
+            const obj = { val: 0 };
+            ScrollTrigger.create({
+                trigger: el,
+                start: 'top 90%',
+                onEnter: () => {
+                    gsap.to(obj, {
+                        val: target,
+                        duration: 3,
+                        ease: 'power2.out',
+                        onUpdate: () => { el.textContent = Math.round(obj.val); }
+                    });
+                }
+            });
+        });
+
+        // ============================================================
+        //  CUSTOM CURSOR
+        // ============================================================
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursorDot');
+        let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0, dotX = 0, dotY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.1;
+            cursorY += (mouseY - cursorY) * 0.1;
+            dotX += (mouseX - dotX) * 0.2;
+            dotY += (mouseY - dotY) * 0.2;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            cursorDot.style.left = dotX + 'px';
+            cursorDot.style.top = dotY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .btn-pill, .glass-card, .metric-cell').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // Nav click smooth scroll
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    lenis.scrollTo(target, { offset: -80 });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
